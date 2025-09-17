@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>あなたの強みを活かす「副業DNA診断ツール」</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            line-height: 1.7;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px 40px 40px;
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #1877f2;
+        }
+        textarea {
+            width: 95%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #dddfe2;
+            font-size: 1em;
+            line-height: 1.5;
+            resize: vertical;
+            min-height: 60px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #fff;
+            background: #1877f2;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #166fe5;
+        }
+        #result-area {
+            display: none;
+            margin-top: 30px;
+            animation: fadeIn 1s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+        .result-item {
+            border: 1px solid #dddfe2;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: #f7f8fa;
+        }
+        .result-item h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.6em;
+            color: #1877f2;
+            border-bottom: 2px solid #1877f2;
+            padding-bottom: 10px;
+        }
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .result-table th, .result-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dddfe2;
+        }
+        .result-table th {
+            width: 30%;
+            font-weight: bold;
+            background-color: #e9ebee;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>あなたの強みを活かす「副業DNA診断ツール」</h1>
+        <p>あなたの経験やスキルを自由に入力してください。関連性の高い副業を自動で診断し、提案します。</p>
+
+        <form id="dna-form">
+            <div class="input-group">
+                <label for="experience">本業・これまでの経験</label>
+                <textarea id="experience" placeholder="例：営業事務、経理、Webマーケティング、飲食店で接客"></textarea>
+            </div>
+            <div class="input-group">
+                <label for="hobby">趣味・好きなこと</label>
+                <textarea id="hobby" placeholder="例：文章を書くこと、イラスト、ゲーム、カメラ、旅行、料理"></textarea>
+            </div>
+            <div class="input-group">
+                <label for="qualification">持っている資格・スキル</label>
+                <textarea id="qualification" placeholder="例：TOEIC 800点、簿記2級、Excel、PowerPoint、Photoshop"></textarea>
+            </div>
+            <button type="submit">診断する</button>
+        </form>
+
+        <div id="result-area">
+            <h1>診断結果</h1>
+            <p style="text-align:center;">あなたにおすすめの副業はこちらです！</p>
+            <div id="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const sideHustleDB = {
+            'Webライター': {
+                keywords: ['文章', 'ライティング', 'ブログ', '国語', '編集', 'マーケティング', 'web'],
+                knowledge: 'SEOの基礎知識、構成案の作成スキル、WordPressの基本操作',
+                reward: '文字単価1円〜5円（月3万〜20万円）',
+                first_step: 'クラウドソーシングサイトで「未経験可」の案件に応募し、実績を作る。'
+            },
+            'オンラインアシスタント（秘書）': {
+                keywords: ['事務', '経理', '秘書', 'Excel', 'PowerPoint', 'パワポ', 'サポート', 'スケジュール管理'],
+                knowledge: '基本的なPCスキル、ビジネスコミュニケーション能力、各種オンラインツール（Slack, Zoomなど）の操作',
+                reward: '時給1,200円〜2,500円（月5万〜15万円）',
+                first_step: 'オンラインアシスタントのマッチングサイトに登録し、自分のスキルをアピールする。'
+            },
+            'データ入力・文字起こし': {
+                keywords: ['データ入力', '事務', 'Excel', 'タイピング', '文字起こし', '地道', 'コツコツ'],
+                knowledge: '正確かつ高速なタイピングスキル、Excelの基本関数',
+                reward: '1文字0.5円〜、1件数千円〜（月1万〜5万円）',
+                first_step: 'クラウドソーシングサイトで、単価よりも「評価」を稼ぐことを目的に簡単な案件をこなす。'
+            },
+            'SNS運用代行': {
+                keywords: ['SNS', 'Instagram', 'インスタ', 'Twitter', 'X', 'マーケティング', 'web', '発信'],
+                knowledge: '各SNSプラットフォームの特性理解、簡単な画像編集スキル、データ分析の基礎',
+                reward: '月額3万円〜20万円/1アカウント',
+                first_step: 'まずは自分のSNSアカウントを伸ばし、その実績をポートフォリオとして企業に提案する。'
+            },
+            '動画編集': {
+                keywords: ['動画編集', 'YouTube', 'Premiere Pro', 'Final Cut', '撮影', '映像'],
+                knowledge: '動画編集ソフトの基本操作（カット、テロップ、BGM挿入）、構成力',
+                reward: '1本5,000円〜50,000円（月5万〜30万円）',
+                first_step: '無料の編集ソフトで習作を作り、クラウドソーシングで安価な案件から実績を積む。'
+            },
+            'イラストレーター': {
+                keywords: ['イラスト', '絵', 'デザイン', 'Photoshop', 'illustrator', 'クリスタ', 'お絵描き'],
+                knowledge: 'イラスト制作ソフトの操作スキル、クライアントの要望を汲み取るヒアリング能力',
+                reward: 'アイコン作成5,000円〜、1枚絵20,000円〜（月3万〜20万円）',
+                first_step: 'SNSやスキルマーケット（ココナラなど）に作品を公開し、依頼を待つ・募集する。'
+            },
+            'Webサイト制作': {
+                keywords: ['Webサイト', 'プログラミング', 'HTML', 'CSS', 'JavaScript', 'WordPress', 'web'],
+                knowledge: 'HTML/CSS/JavaScriptの基礎、WordPressのカスタマイズ知識',
+                reward: '1サイト10万円〜50万円',
+                first_step: '自分のポートフォリオサイトを作成し、それ実績として営業する。'
+            },
+            '翻訳': {
+                keywords: ['翻訳', '英語', 'TOEIC', '語学', '留学'],
+                knowledge: '高い語学力はもちろん、専門分野の背景知識、自然な文章に仕上げる翻訳スキル',
+                reward: '1文字10円〜30円（専門性による）',
+                first_step: '翻訳会社に登録するか、クラウドソーシングで専門分野の翻訳案件を探す。'
+            },
+        };
+
+        document.getElementById('dna-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const experience = document.getElementById('experience').value;
+            const hobby = document.getElementById('hobby').value;
+            const qualification = document.getElementById('qualification').value;
+
+            const scores = {};
+
+            for (const hustle in sideHustleDB) {
+                scores[hustle] = 0;
+                sideHustleDB[hustle].keywords.forEach(keyword => {
+                    if (experience.includes(keyword)) {
+                        scores[hustle] += 3; // 経験はスコア3倍
+                    }
+                    if (hobby.includes(keyword)) {
+                        scores[hustle] += 1; // 趣味はスコア1倍
+                    }
+                    if (qualification.includes(keyword)) {
+                        scores[hustle] += 3; // 資格・スキルはスコア3倍
+                    }
+                });
+            }
+
+            const sortedHustles = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+            
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '';
+            
+            let resultCount = 0;
+            for (let i = 0; i < sortedHustles.length && resultCount < 3; i++) {
+                const [name, score] = sortedHustles[i];
+                if (score > 0) {
+                    const data = sideHustleDB[name];
+                    resultsDiv.innerHTML += `
+                        <div class="result-item">
+                            <h3>${name}</h3>
+                            <table class="result-table">
+                                <tr><th>必要となる知識</th><td>${data.knowledge}</td></tr>
+                                <tr><th>報酬の目安</th><td>${data.reward}</td></tr>
+                                <tr><th>最初の一歩</th><td>${data.first_step}</td></tr>
+                            </table>
+                        </div>
+                    `;
+                    resultCount++;
+                }
+            }
+
+            if(resultCount === 0){
+                resultsDiv.innerHTML = '<p style="text-align:center;">入力された内容に合う副業が見つかりませんでした。より具体的なキーワード（例：「文章を書く」など）で試してみてください。</p>';
+            }
+
+            document.getElementById('dna-form').style.display = 'none';
+            document.getElementById('result-area').style.display = 'block';
+            window.scrollTo(0, 0);
+        });
+    </script>
+</body>
+</html>
